@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>عرض مسار ومسار كابتن</title>
+<meta name="description" content="رحلة واحدة تُدار من تطبيقين: مسار للراكب، ومسار كابتن.">
+<link rel="icon" href="../favicon.png">
+<style>
+@font-face{font-family:Tajawal;src:url(../assets/assets/fonts/Tajawal-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../assets/assets/fonts/Tajawal-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../assets/assets/fonts/Tajawal-Black.ttf);font-weight:900;font-display:swap}
+:root{--purple:#5941D7;--yellow:#FFCA36;--night:#282344;--ink:#1D1B35;--muted:#6C6B80;--paper:#F6F6FA;--line:#E7E7F0;--night-text:#CFCBE4}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Tajawal,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,.button{font:700 1rem/1.2 Tajawal,sans-serif;min-height:48px;padding:0 20px;border-radius:14px;border:1.5px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+.live{background:var(--night);color:#fff;min-height:100svh;display:grid;grid-template-rows:auto 1fr;padding:20px clamp(16px,3vw,48px) 28px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;border-radius:11px}
+header b{font-weight:900;font-size:1.25rem}
+header nav{margin-inline-start:auto;display:flex;gap:8px}
+.quiet{background:transparent;color:#fff;border-color:#5d5784}
+.quiet:hover{border-color:#fff}
+
+.stage{display:grid;grid-template-columns:auto minmax(270px,390px) auto;justify-content:center;align-items:center;gap:clamp(20px,4vw,72px);padding-top:16px}
+.phone{--s:1;width:calc(390px*var(--s) + 16px);text-align:center}
+.phone h2{font-size:1.05rem;font-weight:700;margin-bottom:10px;color:var(--night-text);transition:color .2s}
+.phone.on h2{color:var(--yellow)}
+.frame{width:calc(390px*var(--s) + 16px);height:calc(800px*var(--s) + 16px);padding:8px;border-radius:calc(46px*var(--s) + 8px);background:#0f0d1f;box-shadow:0 0 0 2px #4b4570;transition:box-shadow .25s}
+.phone.on .frame{box-shadow:0 0 0 3px var(--yellow)}
+.screen{width:calc(390px*var(--s));height:calc(800px*var(--s));overflow:hidden;border-radius:calc(46px*var(--s));background:#fff url(../icons/Icon-192.png) center/88px no-repeat;direction:ltr}
+[data-side=captain] .screen{background:var(--night) url(../captain/icons/Icon-192.png) center/88px no-repeat}
+iframe{width:390px;height:800px;border:0;transform:scale(var(--s));transform-origin:0 0;display:block}
+
+.guide h1{font-weight:900;font-size:clamp(2rem,3vw,2.9rem);line-height:1.2;text-wrap:balance}
+.guide>p{color:var(--night-text);margin-top:10px;font-size:1.06rem}
+.steps{list-style:none;padding:0;margin:26px 0 24px;position:relative}
+.steps li{position:relative;padding:0 38px 15px 0;color:#a9a3c9;transition:color .2s}
+.steps li::before{content:"";position:absolute;right:6px;top:7px;width:14px;height:14px;border-radius:50%;border:3px solid #6a6396;background:var(--night);z-index:1}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:11px;top:16px;bottom:-9px;width:4px;background:#48426d}
+.steps b{font-weight:700;display:block;font-size:1.05rem}
+.steps span{display:none;font-size:.98rem;color:#fff}
+.steps .done{color:#fff}
+.steps .done::before{background:var(--purple);border-color:#8f7cf0}
+.steps .done::after{background:#8f7cf0!important}
+.steps .now{color:var(--yellow)}
+.steps .now::before{background:var(--yellow);border-color:#fff}
+.steps .now span{display:block}
+.guide .row{display:flex;flex-wrap:wrap;gap:10px}
+.main{background:var(--yellow);color:var(--ink)}
+.main:hover{background:#ffd65f}
+
+.doors,.guide .small{display:none}
+section.more{max-width:1240px;margin:auto;padding:72px clamp(16px,3vw,48px) 0}
+.more h2{font-weight:900;font-size:clamp(1.6rem,2.4vw,2.2rem);line-height:1.25}
+.more h2+p{color:var(--muted);max-width:60ch;margin-top:6px;font-size:1.06rem}
+.shots{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:28px}
+.shots figure img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);background:#fff}
+.shots figcaption{font-weight:700;margin-top:10px;font-size:.98rem;text-align:center}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin-top:24px}
+.facts div{border-top:1px solid #d9d8e6;padding:18px 0}
+.facts dt{font-weight:700;font-size:1.1rem}
+.facts dd{margin:2px 0 0;color:var(--muted)}
+footer{max-width:1240px;margin:72px auto 0;padding:24px clamp(16px,3vw,48px) 40px;color:var(--muted);border-top:1px solid var(--line)}
+
+@media(max-width:1020px){
+  .live{min-height:0;padding-bottom:36px}
+  .stage{display:block}.phone,.steps,.guide .row{display:none}
+  header nav{display:none}
+  .guide{padding:36px 0 24px}
+  .guide .small{display:block}.guide .wide{display:none}
+  .doors{display:grid;gap:12px}
+  .door{display:grid;grid-template-columns:64px 1fr;gap:4px 16px;align-items:center;background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-decoration:none}
+  .door img{width:64px;height:64px;border-radius:16px;grid-row:span 2;border:1px solid var(--line)}
+  .door b{font-weight:900;font-size:1.2rem;align-self:end}
+  .door span{color:var(--muted);align-self:start;line-height:1.4}
+  section.more{padding-top:48px}
+  .shots{grid-template-columns:repeat(6,58vw);overflow-x:auto;gap:14px;margin-inline:-16px;padding:0 16px 12px;scroll-snap-type:x proximity}
+  .shots figure{scroll-snap-align:center}
+  .facts{grid-template-columns:1fr}
+}
+@media(min-width:620px) and (max-width:1020px){.doors{grid-template-columns:1fr 1fr}.shots{grid-template-columns:repeat(6,30vw)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="live">
+  <header>
+    <img src="../icons/Icon-192.png" alt="">
+    <b>مَسار</b>
+    <nav>
+      <a class="button quiet" href="../" target="_blank" rel="noopener">تطبيق الراكب</a>
+      <a class="button quiet" href="../captain/" target="_blank" rel="noopener">تطبيق الكابتن</a>
+    </nav>
+  </header>
+  <main class="stage">
+    <div class="phone" data-side="rider">
+      <h2>هاتف الراكب</h2>
+      <div class="frame"><div class="screen"></div></div>
+    </div>
+    <div class="guide">
+      <h1>رحلة واحدة من هاتفين</h1>
+      <p class="small">اختر تطبيقًا لتجربته، وتسير الرحلة فيه وحدها. افتح الصفحة من حاسوب لترى الرحلة نفسها في التطبيقين معًا.</p>
+      <p class="wide">احجز من تطبيق الراكب، وأدر الرحلة من تطبيق الكابتن. كل خطوة تظهر في الهاتفين معًا.</p>
+      <ol class="steps" aria-live="polite">
+        <li data-on="rider"><b>الحجز</b><span>في هاتف الراكب: اختر وجهة، ثم السيارة، ثم أكّد الحجز.</span></li>
+        <li data-on="captain"><b>قبول الطلب</b><span>وصل الطلب إلى هاتف الكابتن. اقبله قبل انتهاء المهلة.</span></li>
+        <li data-on="captain"><b>التوجه إلى الراكب</b><span>جرّب المحادثة من أي هاتف، ثم أكّد الوصول من هاتف الكابتن.</span></li>
+        <li data-on="captain"><b>الوصول إلى نقطة الالتقاء</b><span>ابدأ الرحلة من هاتف الكابتن بعد ركوب الراكب.</span></li>
+        <li data-on="captain"><b>الرحلة</b><span>اضغط مطوّلًا على زر الإنهاء في هاتف الكابتن.</span></li>
+        <li data-on="captain"><b>الدفع</b><span>أكّد استلام المبلغ النقدي من هاتف الكابتن.</span></li>
+        <li data-on="both"><b>التقييم</b><span>قيّم الرحلة من الهاتفين، ثم احجز رحلة أخرى إن أردت.</span></li>
+      </ol>
+      <div class="row">
+        <button class="main" id="home">بدء العرض من جديد</button>
+        <button class="quiet" id="first">عرض التسجيل من البداية</button>
+      </div>
+    </div>
+    <div class="phone" data-side="captain">
+      <h2>هاتف الكابتن</h2>
+      <div class="frame"><div class="screen"></div></div>
+    </div>
+  </main>
+  <div class="doors">
+    <a class="door" href="../?open=home"><img src="../icons/Icon-192.png" alt=""><b>مسار</b><span>احجز رحلة وتابعها حتى الوصول</span></a>
+    <a class="door" href="../captain/?open=home"><img src="../captain/icons/Icon-192.png" alt=""><b>مسار كابتن</b><span>استقبل الطلبات وتابع أرباحك</span></a>
+  </div>
+</div>
+
+<section class="more">
+  <h2>تطبيق الراكب</h2>
+  <p>من أول فتح للتطبيق إلى تقييم الرحلة، ومعها المحفظة والرحلات المجدولة والحساب.</p>
+  <div class="shots"><figure><img src="shots/rider-P-20.png" width="585" height="1200" loading="lazy" alt="شاشة الرئيسية"><figcaption>الرئيسية</figcaption></figure>
+    <figure><img src="shots/rider-P-24.png" width="585" height="1200" loading="lazy" alt="شاشة اختيار السيارة"><figcaption>اختيار السيارة</figcaption></figure>
+    <figure><img src="shots/rider-P-31.png" width="585" height="1200" loading="lazy" alt="شاشة الكابتن في الطريق"><figcaption>الكابتن في الطريق</figcaption></figure>
+    <figure><img src="shots/rider-P-38.png" width="585" height="1200" loading="lazy" alt="شاشة الدفع نقدًا"><figcaption>الدفع نقدًا</figcaption></figure>
+    <figure><img src="shots/rider-P-45.png" width="585" height="1200" loading="lazy" alt="شاشة المحفظة"><figcaption>المحفظة</figcaption></figure>
+    <figure><img src="shots/rider-P-40.png" width="585" height="1200" loading="lazy" alt="شاشة الرحلات المجدولة"><figcaption>الرحلات المجدولة</figcaption></figure></div>
+</section>
+<section class="more">
+  <h2>تطبيق الكابتن</h2>
+  <p>طلب الانضمام والمستندات، ثم استقبال الطلبات وإدارة الرحلة والأرباح والسحب.</p>
+  <div class="shots"><figure><img src="shots/captain-D-04.png" width="585" height="1200" loading="lazy" alt="شاشة طلب الانضمام"><figcaption>طلب الانضمام</figcaption></figure>
+    <figure><img src="shots/captain-D-22.png" width="585" height="1200" loading="lazy" alt="شاشة طلب وارد"><figcaption>طلب وارد</figcaption></figure>
+    <figure><img src="shots/captain-D-24.png" width="585" height="1200" loading="lazy" alt="شاشة التوجه إلى الراكب"><figcaption>التوجه إلى الراكب</figcaption></figure>
+    <figure><img src="shots/captain-D-27.png" width="585" height="1200" loading="lazy" alt="شاشة تحصيل المبلغ"><figcaption>تحصيل المبلغ</figcaption></figure>
+    <figure><img src="shots/captain-D-40.png" width="585" height="1200" loading="lazy" alt="شاشة الأرباح"><figcaption>الأرباح</figcaption></figure>
+    <figure><img src="shots/captain-D-43.png" width="585" height="1200" loading="lazy" alt="شاشة سياراتي"><figcaption>سياراتي</figcaption></figure></div>
+</section>
+<section class="more">
+  <h2>جاهزة للتطوير</h2>
+  <p>واجهات فعلية بإطار Flutter، لا صورًا ثابتة. يبني عليها فريق التطوير مباشرة.</p>
+  <dl class="facts">
+    <div><dt>كل حالة مرسومة</dt><dd>التحميل والخطأ والقائمة الفارغة وانقطاع الإنترنت، وليس المسار الناجح وحده.</dd></div>
+    <div><dt>عربية من الأساس</dt><dd>اتجاه من اليمين، وأماكن طرابلس، وأرقام الهواتف واللوحات الليبية.</dd></div>
+    <div><dt>مقروءة للجميع</dt><dd>تباين واضح، وأزرار كبيرة، ودعم تكبير النص وتقليل الحركة.</dd></div>
+    <div><dt>مفحوصة آليًا</dt><dd>كل شاشة تُفتح وتُفحص على ثلاثة مقاسات مع نص مكبّر.</dd></div>
+  </dl>
+</section>
+<footer>نسخة عرض للواجهات. الأسماء والرحلات والمبالغ غير حقيقية، ولا تُجرى فيها مكالمات أو مدفوعات.</footer>
+
+<script>
+const phones=[...document.querySelectorAll('.phone')];
+const steps=[...document.querySelectorAll('.steps li')];
+const path={rider:'../',captain:'../captain/'};
+const order=['requested','offered','onTheWay','arrivedAtLandmark','inTransit','awaitingPayment','completed'];
+const state={};
+const wide=matchMedia('(min-width:1021px)');
+
+function fit(){
+  const space=innerHeight-190, room=(innerWidth-460)/2;
+  const s=Math.max(.55,Math.min(1,space/816,room/406));
+  phones.forEach(p=>p.style.setProperty('--s',s.toFixed(3)));
+}
+function show(i){
+  const on=steps[i].dataset.on;
+  steps.forEach((li,n)=>{li.className=n<i?'done':n===i?'now':''});
+  phones.forEach(p=>p.classList.toggle('on',on==='both'||on===p.dataset.side));
+}
+function update(){
+  const ride=state.rider?.ride;
+  let i=0;
+  if(ride){
+    const mine=state.captain?.key===ride.key?state.captain.step:null;
+    i=Math.max(1,order.indexOf(mine??''),order.indexOf(ride.step));
+  }
+  show(i);
+}
+function open(home){
+  if(!wide.matches)return;
+  delete state.rider;delete state.captain;
+  for(const p of phones){
+    const f=document.createElement('iframe');
+    f.title=p.querySelector('h2').textContent;
+    f.src=path[p.dataset.side]+'?live=1'+(home?'&open=home':'');
+    p.querySelector('.screen').replaceChildren(f);
+  }
+  show(0);
+}
+if('BroadcastChannel' in window){
+  new BroadcastChannel('masar-demo').onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch{return}
+    if(!path[m.side]||m.hello)return;
+    state[m.side]=m;update();
+  };
+}
+document.getElementById('home').onclick=()=>open(true);
+document.getElementById('first').onclick=()=>open(false);
+addEventListener('resize',fit);
+wide.addEventListener('change',()=>phones[0].querySelector('iframe')||open(true));
+fit();open(true);
+</script>
+</body>
+</html>
